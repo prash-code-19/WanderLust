@@ -1,0 +1,55 @@
+<% layout("/layouts/boilerplate") -%>
+<div class="row mt-3">
+   <div class="col-8 offset-2">
+      <h3>Edit your listing</h3>
+   <form method="POST" action="/listings/<%=listing._id%>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
+
+      <div class="mb-3">
+         <lable for="title" class="form-label">Title</lable>
+         <input type="text" name="listing[title]" value="<%=listing.title%>" class="form-control" required/>
+         <div class="invalid-feedback">yo! no title, no Listing</div>
+      </div>
+
+      <div class="mb-3">
+         <lable for="Description" class="form-label" >Description</lable>
+         <textarea name="listing[description]" class="form-control" required><%=listing.description%></textarea>
+         <div class="invalid-feedback">add description, huh!</div>
+      </div>
+
+      <div class="mb-3">
+         Original Listing Image <br>
+         <img src="<%=orgImgUrl%>">
+      </div>
+      
+      <div class="mb-3">
+         <lable for="image" class="form-label">Upload New Image</lable>
+         <input type="file" name="listing[image]" class="form-control">
+      </div>
+      
+      <div class="row">
+         <div class="mb-3 col-md-4">
+         <lable for="price" class="form-label">Price</lable>
+         <input name="listing[price]" value="<%=listing.price%>" class="form-control" required>
+         <div class="invalid-feedback">NO price, fr!</div>
+      </div>
+      
+      <div class="mb-3 col-md-8">
+         <lable for="country" class="form-label">Country</lable>
+         <input type="text" name="listing[country]" value="<%=listing.country%>" class="form-control" required>
+         <div class="invalid-feedback">u live on moon, huh!</div>
+      </div>
+      </div>
+
+      <div class="mb-3">
+         <lable for="location" class="form-label">Location</lable>
+         <input type="text" name="listing[location]" value="<%=listing.location%>" class="form-control" required>
+         <div class="invalid-feedback">u do live on moon it seems!</div>
+      </div>
+
+      <button class="btn btn-dark edit-btn mt-3">Edit Listing</button>
+   </form>
+
+   </div>
+</div>
+
+   
