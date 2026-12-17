@@ -1,7 +1,27 @@
 const Listing = require("../models/listing");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
+const ExpressError = require("../utils/ExpressError.js");
 const mapToken = process.env.MAP_KEY;
 const geocodingClient = mbxGeocoding({accessToken: mapToken});
+const DEFAULT_IMAGE = {
+   url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60",
+   filename: "listingimage",
+};
+
+const geocodeLocation = async(location)=>{
+   const response = await geocodingClient
+      .forwardGeocode({
+         query: location,
+         limit: 1,
+      })
+      .send();
+   const features = response.body && response.body.features;
+   const feature = features && features[0];
+   if(!feature){
+      throw new ExpressError(400, "Location Not Found");
+   }
+   return feature.geometry;
+};
 
 module.exports.index = async(req, res)=>{
    const allListings = await Listing.find({});
@@ -24,22 +44,14 @@ module.exports.showListing = async(req,res)=>{
 };
 
 module.exports.createListing = async(req,res,next)=>{
-
-   let response = await geocodingClient
-      .forwardGeocode({
-         query: req.body.listing.location,
-         limit: 1,
-      })
-      .send();
-
-   let url = req.file.secure_url;
-   let filename = req.file.public_id;
    let listing = req.body.listing;
    const newListing = new Listing(listing);
    newListing.owner = req.user._id;
-   newListing.image = {url, filename};
+   newListing.image = req.file
+      ? {url: req.file.secure_url, filename: req.file.public_id}
+      : DEFAULT_IMAGE;
 
-   newListing.geometry = response.body.features[0].geometry;
+   newListing.geometry = await geocodeLocation(listing.location);
 
    await newListing.save();
 
@@ -63,21 +75,28 @@ module.exports.renderEditForm = async(req,res)=>{
 
 module.exports.updateListing = async(req,res)=>{
    let {id} = req.params;
-   let listing = await Listing.findByIdAndUpdate(id,{...req.body.listenn});
+   const existingListing = await Listing.findById(id);
+   if(!existingListing){
+      throw new ExpressError(404, "Listing Does Not Exist");
+   }
+   const geometry = await geocodeLocation(req.body.listing.location);
+   let listing = await Listing.findByIdAndUpdate(
+      id,
+      {...req.body.listing, geometry},
+      {new: true, runValidators: true}
+   );
 
-   if(typeof req.file !== "undefined"){
-      let url = req.file.secure_url;
-      let filename = req.file.public_id;
-
-      listing.image = {url, filename};
-      await listing.save();
+   if(!listing){
+      throw new ExpressError(404, "Listing Does Not Exist");
    }
 
-   let url = req.file.secure_url;
-   let filename = req.file.public_id;
-
-   listing.image = {url, filename};
-   await listing.save();
+   if(req.file){
+      listing.image = {
+         url: req.file.secure_url,
+         filename: req.file.public_id,
+      };
+      await listing.save();
+   }
    req.flash("success","Listing Updated");
    res.redirect(`/listings/${id}`);
 };

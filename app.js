@@ -11,10 +11,12 @@ const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
 const ExpressError = require("./utils/ExpressError.js");
+const serializeForInlineScript = require("./utils/safeJson.js");
 const methodOverride = require("method-override");
 const session = require("express-session");
 const MongoStore = require('connect-mongo').default;
 const flash = require("connect-flash");
+const {csrfProtection} = require("./middleware.js");
 
 // authentication
 const passport = require("passport");
@@ -26,19 +28,6 @@ const User = require("./models/user.js");
 const mate = require("ejs-mate");
 app.engine("ejs", mate);
 
-
-
-
-main().then(()=>{
-   console.log("connected to db");
-}).catch((err)=>{
-   console.log(err);
-});
-
-
-async function main() {
-   await mongoose.connect(dbUrl);
-};
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -60,19 +49,20 @@ const store = MongoStore.create({
    touchAfter: 24*3600,
 });
 
-store.on("error", ()=>{
-   console.log("ERROR in MONGO SESSION STORE", err);
+store.on("error", (err)=>{
+   console.error("ERROR in MONGO SESSION STORE", err);
 });
 
 const sessionOptions = {
    store,
    secret : process.env.SECRET_KEY,
    resave : false,
-   saveUninitialized : true,
+   saveUninitialized : false,
    cookie:{
-      expires: Date.now() + 7 * 24 * 60*60*1000,
       maxAge : 7*24*60*60*1000,
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
    },
 };
 
@@ -111,8 +101,11 @@ app.use((req,res,next)=>{
    res.locals.success = req.flash("success");
    res.locals.error = req.flash("error");
    res.locals.currUser =req.user;
+   res.locals.serializeForInlineScript = serializeForInlineScript;
    next();
 });
+
+app.use(csrfProtection);
 
 
 app.use("/listings" , listingRouter);
@@ -132,6 +125,16 @@ app.use((err,req,res,next)=>{
    // res.status(statusCode).send(message);
 });
 
-app.listen(8080, ()=>{
-   console.log("app is listening to port 8080...");
-});
+async function startServer() {
+   try {
+      await mongoose.connect(dbUrl);
+      app.listen(8080, ()=>{
+         console.log("app is listening to port 8080...");
+      });
+   } catch(err) {
+      console.error("Failed to connect to the database", err);
+      process.exit(1);
+   }
+}
+
+startServer();

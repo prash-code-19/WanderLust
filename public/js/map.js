@@ -19,5 +19,17 @@ map.on('style.load', () => {
 
 const marker = new mapboxgl.Marker()
    .setLngLat(listing.geometry.coordinates)
-   .setPopup(new mapboxgl.Popup({offset: 25}).setHTML(`<h4>${listing.location}</h4> <p>u will be here </p>`))
+   .setPopup(new mapboxgl.Popup({offset: 25}).setDOMContent(createPopupContent()))
    .addTo(map);
+
+function createPopupContent() {
+   const popupContent = document.createElement("div");
+   const title = document.createElement("h4");
+   const description = document.createElement("p");
+
+   title.textContent = listing.location;
+   description.textContent = "u will be here";
+   popupContent.append(title, description);
+
+   return popupContent;
+}

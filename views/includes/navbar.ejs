@@ -46,7 +46,10 @@
                <a class="nav-link" href="/login"><b>Log-in</b></a>
                <% } %>
                   <% if(currUser) { %>
-                     <a class="nav-link" href="/logout"><b>Log-out</b></a>
+                     <form method="POST" action="/logout" class="d-flex">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="nav-link btn" type="submit"><b>Log-out</b></button>
+                     </form>
                      <% } %>
          </div>
       </div>

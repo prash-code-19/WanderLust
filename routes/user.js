@@ -29,7 +29,7 @@ router
    );
 
 
-router.get("/logout", userController.logout);
+router.post("/logout", userController.logout);
 
 
 

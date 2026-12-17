@@ -4,6 +4,7 @@
       <br><br>
    <h3>Add a new listing</h3>
    <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="mb-3">
          <lable for="title" class="form-label">Title</lable>
          <input 

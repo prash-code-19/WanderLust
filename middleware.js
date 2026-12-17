@@ -2,10 +2,44 @@ const Listing = require("./models/listing");
 const Review = require("./models/review");
 const {listingSchema, reviewSchema} = require("./schema.js");
 const ExpressError = require("./utils/ExpressError.js");
+const Tokens = require("csrf");
+
+const csrfTokens = new Tokens();
+
+const setCsrfToken = (req,res)=>{
+   if(!req.session.csrfSecret){
+      req.session.csrfSecret = csrfTokens.secretSync();
+   }
+   res.locals.csrfToken = csrfTokens.create(req.session.csrfSecret);
+};
+
+const verifyCsrfToken = (req)=>{
+   const submittedToken = req.body && req.body._csrf;
+   return submittedToken &&
+      csrfTokens.verify(req.session.csrfSecret, submittedToken);
+};
+
+module.exports.csrfProtection = (req,res,next)=>{
+   setCsrfToken(req,res);
+   if(["GET","HEAD","OPTIONS"].includes(req.method) ||
+      req.is("multipart/form-data")){
+      return next();
+   }
+   if(!verifyCsrfToken(req)){
+      throw new ExpressError(403, "Invalid CSRF token");
+   }
+   next();
+};
+
+module.exports.csrfProtectionForMultipart = (req,res,next)=>{
+   if(!verifyCsrfToken(req)){
+      throw new ExpressError(403, "Invalid CSRF token");
+   }
+   next();
+};
 
 
 module.exports.isLoggedIn = (req,res,next)=>{
-   console.log(req.user);
    if(!req.isAuthenticated()){
       req.session.redirectUrl = req.originalUrl;
       req.flash("error", "you must login to create listings");
@@ -24,7 +58,10 @@ module.exports.saveRedirectUrl = (req,res,next)=>{
 module.exports.isOwner = async(req,res,next)=>{
    let {id} = req.params;
    let listing = await Listing.findById(id);
-   if(!listing.owner.equals(res.locals.currUser._id)){
+   if(!listing){
+      throw new ExpressError(404, "Listing Does Not Exist");
+   }
+   if(!listing.owner || !listing.owner.equals(res.locals.currUser._id)){
       req.flash("error", "unauthorized attempt!");
       return res.redirect(`/listings/${id}`);
    }

@@ -5,13 +5,23 @@ const wrapAsync = require("../utils/wrapAsync.js");
 const {listingSchema} = require("../schema.js");
 const ExpressError = require("../utils/ExpressError.js");
 const Listing = require("../models/listing.js");
-const {isLoggedIn, isOwner, validateListing} = require("../middleware.js");
+const {
+   isLoggedIn,
+   isOwner,
+   validateListing,
+   csrfProtectionForMultipart,
+} = require("../middleware.js");
 
 const listingController = require("../controllers/listings.js");
 
 const multer = require("multer");
 const { storage } = require("../cloudConfig.js");
-const upload = multer({storage});
+const upload = multer({
+   storage,
+   limits: {
+      fileSize: 5 * 1024 * 1024,
+   },
+});
 
 router
    .route("/")
@@ -19,6 +29,7 @@ router
    .post(
       isLoggedIn,
       upload.single("listing[image]"),
+      csrfProtectionForMultipart,
       validateListing,
       
       wrapAsync(listingController.createListing) // create route
@@ -36,6 +47,7 @@ router
       isLoggedIn, 
       isOwner,
       upload.single("listing[image]"),
+      csrfProtectionForMultipart,
       validateListing, 
       wrapAsync(listingController.updateListing) // update Route
    )

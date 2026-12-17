@@ -1,9 +1,13 @@
 const Listing = require("../models/listing");
 const Review = require("../models/review");
+const ExpressError = require("../utils/ExpressError.js");
 
 
 module.exports.createReview = async(req,res)=>{
    let listing = await Listing.findById(req.params.id);
+   if(!listing){
+      throw new ExpressError(404, "Listing Does Not Exist");
+   }
    let newReview = new Review(req.body.review);
 
    newReview.author = req.user._id;
