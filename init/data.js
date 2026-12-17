@@ -347,6 +347,66 @@ const sampleListings = [
     location: "Costa Rica",
     country: "Costa Rica",
   },
+  {
+    title: "Oceanfront Studio in Malibu",
+    description:
+      "Wake up to ocean views in this bright studio steps from the beach.",
+    image: {
+      filename: "listingimage",
+      url: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60",
+    },
+    price: 2200,
+    location: "Malibu",
+    country: "United States",
+  },
+  {
+    title: "Charming Brooklyn Apartment",
+    description:
+      "A cozy apartment with classic Brooklyn character, close to cafes and transit.",
+    image: {
+      filename: "listingimage",
+      url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60",
+    },
+    price: 1800,
+    location: "New York City",
+    country: "United States",
+  },
+  {
+    title: "Tuscan Farmhouse Retreat",
+    description:
+      "Stay in a peaceful farmhouse surrounded by olive groves and rolling hills.",
+    image: {
+      filename: "listingimage",
+      url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60",
+    },
+    price: 2800,
+    location: "Florence",
+    country: "Italy",
+  },
+  {
+    title: "Modern Tokyo City Loft",
+    description:
+      "A stylish modern loft with easy access to Tokyo's neighborhoods and nightlife.",
+    image: {
+      filename: "listingimage",
+      url: "https://images.unsplash.com/photo-1480796927426-f609979314bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60",
+    },
+    price: 2400,
+    location: "Tokyo",
+    country: "Japan",
+  },
+  {
+    title: "Private Overwater Bungalow",
+    description:
+      "An exclusive overwater stay with direct lagoon access and panoramic sea views.",
+    image: {
+      filename: "listingimage",
+      url: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60",
+    },
+    price: 7500,
+    location: "Maldives",
+    country: "Maldives",
+  },
 ];
 
 const coordinatesByLocation = {

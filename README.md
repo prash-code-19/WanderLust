@@ -129,13 +129,13 @@ The tests use Node.js's built-in test runner and cover:
 
 The project includes sample listings in `init/data.js`.
 
-The seed script uses a local MongoDB URL and assigns a fixed owner ID:
+The seed script uses `ATLASDB_URL` from `.env` and assigns the first existing user as the listing owner:
 
 ```bash
 node init/index.js
 ```
 
-Before running it, ensure MongoDB is available and that the configured owner ID exists in your database. Running the seed script deletes existing listings.
+Before running it, ensure MongoDB is available and that at least one user exists in the database. Running the seed script deletes existing listings.
 
 ## Security Notes
 
